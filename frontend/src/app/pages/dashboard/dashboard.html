@@ -1,0 +1,336 @@
+﻿<section class="dashboard">
+
+  <aside class="sidebar">
+
+    <div class="sidebar-logo">
+      <span>S</span>
+      SUNU<span>TICKET</span>
+    </div>
+
+    <div class="sidebar-menu">
+      <small>MENU PRINCIPAL</small>
+
+      <a class="menu-item" [class.active]="sectionActive === 'haut'" href="#haut" (click)="naviguerVersSection('haut', $event)">Tableau de bord</a>
+      @if (utilisateur?.role === 'client') {
+        <a class="menu-item" [class.active]="sectionActive === 'mes-reservations'" href="#mes-reservations" (click)="naviguerVersSection('mes-reservations', $event)">Mes réservations</a>
+        <a class="menu-item" [class.active]="sectionActive === 'mes-billets'" href="#mes-billets" (click)="naviguerVersSection('mes-billets', $event)">Mes billets</a>
+        <a class="menu-item" [class.active]="sectionActive === 'mes-paiements'" href="#mes-paiements" (click)="naviguerVersSection('mes-paiements', $event)">Mes paiements</a>
+      }
+
+      <small>COMPTE</small>
+
+      <button class="logout-btn" (click)="deconnecter()">
+        Déconnexion
+      </button>
+    </div>
+
+    <div class="sidebar-bottom">
+      <strong>SUNU-TICKET</strong>
+      <span>Voyagez simplement.</span>
+    </div>
+
+  </aside>
+
+  <main class="dashboard-content">
+
+    <header id="haut" class="dashboard-header">
+      <div>
+        <span>{{ utilisateur?.role === 'company' ? 'ESPACE COMPAGNIE' : utilisateur?.role === 'admin' ? 'ADMINISTRATION' : utilisateur?.role === 'agent' ? 'ESPACE AGENT' : 'ESPACE CLIENT' }}</span>
+        <h1>Tableau de bord</h1>
+      </div>
+
+      <div class="profile">
+        <div class="avatar">
+          {{ utilisateur?.nom?.charAt(0)?.toUpperCase() || 'C' }}
+        </div>
+
+        <div>
+          <strong>{{ utilisateur?.nom || 'Client' }}</strong>
+          <span>{{ utilisateur?.role === 'company' ? 'Compagnie SUNU-TICKET' : utilisateur?.role === 'admin' ? 'Administration SUNU-TICKET' : utilisateur?.role === 'agent' ? 'Agent SUNU-TICKET' : 'Client SUNU-TICKET' }}</span>
+        </div>
+      </div>
+    </header>
+
+    @if (utilisateur?.role === 'client') {
+    <section class="welcome">
+      <div>
+        <span>BIENVENUE SUR VOTRE ESPACE</span>
+        <h2>Bonjour {{ utilisateur?.nom || 'cher client' }} !</h2>
+        <p>Retrouvez ici toutes les informations sur vos voyages.</p>
+      </div>
+
+      <a routerLink="/trips">Réserver un voyage →</a>
+    </section>
+
+    <section class="stats-grid">
+
+      <article class="stat-card">
+        <span>Total réservations</span>
+        <strong>{{ nombreReservations }}</strong>
+        <small>Toutes vos réservations</small>
+      </article>
+
+      <article class="stat-card">
+        <span>Réservations confirmées</span>
+        <strong>{{ nombreConfirmees }}</strong>
+        <small>Voyages confirmés</small>
+      </article>
+
+      <article class="stat-card">
+        <span>Paiements en attente</span>
+        <strong>{{ nombreEnAttente }}</strong>
+        <small>À régulariser</small>
+      </article>
+
+    </section>
+
+    <section id="mes-reservations" class="reservations-section">
+
+      <div class="section-title">
+        <div>
+          <h2>Mes réservations</h2>
+          <p>Consultez l'historique de vos voyages.</p>
+        </div>
+
+        <a href="/trips">Nouveau voyage +</a>
+        <button type="button" (click)="actualiserCompte()">Actualiser</button>
+      </div>
+
+      @if (chargement) {
+        <div class="empty-state">
+          Chargement de vos réservations...
+        </div>
+      }
+
+      @if (erreur) {
+        <div class="error-message">{{ erreur }}</div>
+      }
+
+      @if (!chargement && reservations.length === 0) {
+        <div class="empty-state">
+          <div>🚌</div>
+          <h3>Aucune réservation pour le moment</h3>
+          <p>Votre prochain voyage commence ici.</p>
+          <a routerLink="/trips">Découvrir les voyages</a>
+        </div>
+      }
+
+      @if (!chargement && reservations.length > 0) {
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>RÉFÉRENCE</th>
+                <th>TRAJET</th>
+                <th>DATE</th>
+                <th>MONTANT</th>
+                <th>PAIEMENT</th>
+                <th>STATUT</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (reservation of reservations; track reservation._id) {
+                <tr>
+                  <td>{{ reservation.numero }}</td>
+
+                  <td>
+                    {{ reservation.depart }} → {{ reservation.destination }}
+                  </td>
+
+                  <td>
+                    {{ reservation.dateDepart | date:'dd/MM/yyyy' }}
+                  </td>
+
+                  <td>
+                    {{ reservation.montantTotal | currency:'XOF':'symbol':'1.0-0':'fr' }}
+                  </td>
+
+                  <td>
+                    <span class="status"
+                      [class.pending]="reservation.paiementStatut === 'en_attente'"
+                      [class.paid]="reservation.paiementStatut === 'paye'">
+                      {{ reservation.paiementStatut }}
+                    </span>
+                  </td>
+
+                  <td>{{ reservation.statut }}</td>
+                  <td>
+                    @if (reservation.paiementStatut !== 'paye' && reservation.statut === 'en_attente_paiement') {
+                      @if (paiementDe(reservation._id)) {
+                        @if (paiementDe(reservation._id).checkoutUrl) {
+                          <a [href]="paiementDe(reservation._id).checkoutUrl" target="_blank" rel="noopener noreferrer">Continuer le paiement {{ paiementDe(reservation._id).moyenPaiement }}</a>
+                        } @else {
+                          {{ paiementDe(reservation._id).moyenPaiement === 'agence' ? 'Paiement en agence' : 'Statut prestataire à vérifier' }} — référence {{ paiementDe(reservation._id).reference }}
+                          @if (demoPaiementDisponible && paiementDe(reservation._id).moyenPaiement === 'agence') {
+                            <button (click)="confirmerPaiementDemo(paiementDe(reservation._id))">Valider en démo et afficher le QR</button>
+                          }
+                        }
+                      } @else {
+                        <select [(ngModel)]="moyenPaiement[reservation._id]" [name]="'paiement-' + reservation._id">
+                          <option value="wave">Wave</option><option value="orange_money">Orange Money</option><option value="agence">Paiement en agence</option>
+                          @if (demoPaiementDisponible) { <option value="demo">Démo (aucun débit réel, QR immédiat)</option> }
+                        </select>
+                        <button (click)="payer(reservation)" [disabled]="paiementEnCours === reservation._id">{{ paiementEnCours === reservation._id ? 'Envoi...' : 'Préparer le paiement' }}</button>
+                      }
+                      @if (!paiementDe(reservation._id)) { <button (click)="annulerReservation(reservation)">Annuler</button> }
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+      }
+
+    </section>
+
+    <section id="mes-paiements" class="reservations-section">
+      <h2>Historique des paiements</h2>
+      @if (paiementsClient.length === 0) {
+        <p class="empty-state">Aucun paiement n’a encore été initié.</p>
+      } @else {
+        <div class="table-container"><table><thead><tr><th>RÉFÉRENCE</th><th>MOYEN</th><th>MONTANT</th><th>STATUT</th><th>LIEN</th></tr></thead>
+          <tbody>@for (paiement of paiementsClient; track paiement._id) {
+            <tr><td>{{ paiement.reference }}</td><td>{{ paiement.moyenPaiement }}</td><td>{{ paiement.montant | currency:'XOF':'symbol':'1.0-0':'fr' }}</td><td>{{ paiement.statut }}</td><td>@if (paiement.checkoutUrl && paiement.statut === 'en_attente') { <a [href]="paiement.checkoutUrl" target="_blank" rel="noopener noreferrer">Continuer le paiement</a> }</td></tr>
+          }</tbody>
+        </table></div>
+      }
+    </section>
+    }
+
+    @if (utilisateur?.role === 'company' && statistiquesCompagnie) {
+      <section class="welcome">
+        <div><span>ESPACE COMPAGNIE</span><h2>{{ compagnies[0]?.nom }}</h2><p>Gérez vos voyages, vos réservations et vos ventes.</p></div>
+      </section>
+      <section class="stats-grid">
+        <article class="stat-card"><span>Voyages</span><strong>{{ statistiquesCompagnie.voyages }}</strong></article>
+        <article class="stat-card"><span>Réservations</span><strong>{{ statistiquesCompagnie.reservations }}</strong></article>
+        <article class="stat-card"><span>Chiffre d’affaires confirmé</span><strong>{{ statistiquesCompagnie.chiffreAffaires | currency:'XOF':'symbol':'1.0-0':'fr' }}</strong></article>
+      </section>
+      <section class="reservations-section">
+        <h2>Publier un voyage</h2>
+        @if (erreurAdmin) { <p class="error-message">{{ erreurAdmin }}</p> }
+        @if (messageAdmin) { <p class="empty-state">{{ messageAdmin }}</p> }
+        <form (ngSubmit)="creerVoyage()">
+          <input name="companyTripDepart" [(ngModel)]="tripForm.depart" required placeholder="Départ">
+          <input name="companyTripDestination" [(ngModel)]="tripForm.destination" required placeholder="Destination">
+          <label>Départ <input name="companyTripStart" [(ngModel)]="tripForm.dateDepart" type="datetime-local" required></label>
+          <label>Arrivée <input name="companyTripArrival" [(ngModel)]="tripForm.dateArrivee" type="datetime-local" required></label>
+          <input name="companyTripPrice" [(ngModel)]="tripForm.prix" type="number" min="1" required placeholder="Prix en FCFA">
+          <input name="companyTripSeats" [(ngModel)]="tripForm.nombrePlaces" type="number" min="1" max="100" required placeholder="Nombre de places">
+          <input name="companyTripBus" [(ngModel)]="tripForm.bus" placeholder="Bus (facultatif)">
+          <button type="submit">Publier le voyage</button>
+        </form>
+      </section>
+      <section class="reservations-section"><h2>Vos voyages</h2>
+        <div class="table-container"><table><thead><tr><th>TRAJET</th><th>DÉPART</th><th>PLACES</th><th>STATUT</th></tr></thead>
+          <tbody>@for (voyage of voyagesCompagnie; track voyage._id) { <tr><td>{{ voyage.depart }} → {{ voyage.destination }}</td><td>{{ voyage.dateDepart | date:'dd/MM/yyyy HH:mm' }}</td><td>{{ voyage.placesDisponibles }}/{{ voyage.nombrePlaces }}</td><td>{{ voyage.statut }}</td></tr> }</tbody>
+        </table></div>
+      </section>
+      <section class="reservations-section"><h2>Réservations des voyageurs</h2>
+        <div class="table-container"><table><thead><tr><th>RÉFÉRENCE</th><th>TRAJET</th><th>DATE</th><th>PLACES</th><th>PAIEMENT</th><th>STATUT</th></tr></thead>
+          <tbody>@for (reservation of reservationsCompagnie; track reservation._id) { <tr><td>{{ reservation.numero }}</td><td>{{ reservation.depart }} → {{ reservation.destination }}</td><td>{{ reservation.dateDepart | date:'dd/MM/yyyy HH:mm' }}</td><td>{{ reservation.nombrePlaces }}</td><td>{{ reservation.paiementStatut }}</td><td>{{ reservation.statut }}</td></tr> }</tbody>
+        </table></div>
+      </section>
+    }
+
+    @if (utilisateur?.role === 'admin' && statistiques) {
+      <section class="stats-grid">
+        <article class="stat-card"><span>Utilisateurs</span><strong>{{ statistiques.utilisateurs }}</strong></article>
+        <article class="stat-card"><span>Compagnies</span><strong>{{ statistiques.compagnies }}</strong></article>
+        <article class="stat-card"><span>Voyages</span><strong>{{ statistiques.voyages }}</strong></article>
+        <article class="stat-card"><span>Chiffre d’affaires</span><strong>{{ statistiques.chiffreAffaires | currency:'XOF':'symbol':'1.0-0':'fr' }}</strong></article>
+      </section>
+    }
+
+    @if (utilisateur?.role === 'admin') {
+      <section class="reservations-section">
+        <h2>Espace administration</h2>
+        @if (messageAdmin) { <p class="empty-state">{{ messageAdmin }}</p> }
+        @if (erreurAdmin) { <p class="error-message">{{ erreurAdmin }}</p> }
+        <h3>Créer un compte agent</h3>
+        <form (ngSubmit)="creerAgent()">
+          <input name="agentName" [(ngModel)]="formulaireAgent.nom" required minlength="2" placeholder="Nom de l’agent">
+          <input name="agentEmail" [(ngModel)]="formulaireAgent.email" required type="email" placeholder="Courriel de connexion">
+          <input name="agentPhone" [(ngModel)]="formulaireAgent.telephone" required placeholder="Téléphone">
+          <input name="agentPassword" [(ngModel)]="formulaireAgent.password" required type="password" minlength="12" placeholder="Mot de passe temporaire (12 caractères min.)">
+          <button type="submit">Créer l’agent</button>
+        </form>
+        <h3>Ajouter une compagnie</h3>
+        <form (ngSubmit)="creerCompagnie()">
+          <input name="companyName" [(ngModel)]="companyForm.nom" required minlength="2" placeholder="Nom de la compagnie">
+          <input name="companyPhone" [(ngModel)]="companyForm.telephone" required placeholder="Téléphone">
+          <input name="companyEmail" [(ngModel)]="companyForm.email" type="email" placeholder="Courriel">
+          <input name="companyAddress" [(ngModel)]="companyForm.adresse" placeholder="Adresse">
+          <button type="submit">Créer la compagnie</button>
+        </form>
+        <h3>Publier un voyage</h3>
+        <form (ngSubmit)="creerVoyage()">
+          <select name="tripCompany" [(ngModel)]="tripForm.compagnieId" required>
+            <option value="">Choisir une compagnie</option>
+            @for (compagnie of compagnies; track compagnie._id) { <option [value]="compagnie._id">{{ compagnie.nom }}</option> }
+          </select>
+          <input name="tripDepart" [(ngModel)]="tripForm.depart" required placeholder="Départ">
+          <input name="tripDestination" [(ngModel)]="tripForm.destination" required placeholder="Destination">
+          <label>Départ <input name="tripDateDepart" [(ngModel)]="tripForm.dateDepart" type="datetime-local" required></label>
+          <label>Arrivée <input name="tripDateArrivee" [(ngModel)]="tripForm.dateArrivee" type="datetime-local" required></label>
+          <input name="tripPrice" [(ngModel)]="tripForm.prix" type="number" min="1" required placeholder="Prix en FCFA">
+          <input name="tripSeats" [(ngModel)]="tripForm.nombrePlaces" type="number" min="1" max="100" required placeholder="Nombre de places">
+          <input name="tripBus" [(ngModel)]="tripForm.bus" placeholder="Bus (facultatif)">
+          <button type="submit">Publier le voyage</button>
+        </form>
+        <h3>Créer les comptes compagnies</h3>
+        @for (compagnie of compagnies; track compagnie._id) {
+          <form (ngSubmit)="creerCompteCompagnie(compagnie)">
+            <strong>{{ compagnie.nom }}</strong>
+            <input [name]="'accountName-' + compagnie._id" [(ngModel)]="formulaireCompte(compagnie._id).nom" required placeholder="Nom du responsable">
+            <input [name]="'accountEmail-' + compagnie._id" [(ngModel)]="formulaireCompte(compagnie._id).email" type="email" required placeholder="Courriel de connexion">
+            <input [name]="'accountPhone-' + compagnie._id" [(ngModel)]="formulaireCompte(compagnie._id).telephone" required placeholder="Téléphone">
+            <input [name]="'accountPassword-' + compagnie._id" [(ngModel)]="formulaireCompte(compagnie._id).password" type="password" minlength="12" required placeholder="Mot de passe temporaire (12 caractères min.)">
+            <button type="submit">Créer le compte compagnie</button>
+          </form>
+        }
+      </section>
+    }
+
+    @if (['agent', 'admin'].includes(utilisateur?.role)) {
+      <section class="reservations-section">
+        <h2>Espace agent</h2>
+        <p>Scannez le billet avec la caméra ou un lecteur QR relié au clavier.</p>
+        <button type="button" (click)="cameraActive ? arreterCamera() : demarrerCamera()">{{ cameraActive ? 'Arrêter la caméra' : 'Démarrer le scan caméra' }}</button>
+        <video #cameraVideo [hidden]="!cameraActive" autoplay playsinline style="width:min(100%, 420px);border-radius:12px"></video>
+        <form (ngSubmit)="verifierBillet()"><input name="tokenBillet" [(ngModel)]="tokenBillet" required placeholder="Contenu du QR code"><button type="submit">Valider le billet</button></form>
+        @if (resultatScan) { <p class="empty-state">{{ resultatScan }}</p> }
+        @if (erreurScan) { <p class="error-message">{{ erreurScan }}</p> }
+        @if (paiements.length > 0) {
+          <h3>Paiements à confirmer en agence</h3>
+          @for (paiement of paiements; track paiement._id) {
+            @if (paiement.moyenPaiement === 'agence' && paiement.statut === 'en_attente') {
+              <p>{{ paiement.reference }} — {{ paiement.montant }} FCFA <button (click)="confirmerPaiement(paiement)">Confirmer l’encaissement</button></p>
+            }
+          }
+        }
+      </section>
+    }
+
+    @if (utilisateur?.role === 'client') {
+    <section id="mes-billets" class="reservations-section">
+      <div class="section-title"><div><h2>Mes billets QR</h2><p>Présentez le QR code à l’agent lors de l’embarquement.</p></div></div>
+      @if (billets.length === 0) {
+        <div class="empty-state">Vos billets apparaîtront après confirmation du paiement.</div>
+      } @else {
+        <div class="table-container"><table><thead><tr><th>NUMÉRO</th><th>QR CODE</th><th>STATUT</th></tr></thead>
+          <tbody>@for (billet of billets; track billet._id) {
+            <tr><td>{{ billet.numero }}</td><td><img [src]="billet.qrCode" [alt]="'QR code du billet ' + billet.numero" width="120" height="120"></td><td>{{ billet.statut }}</td></tr>
+          }</tbody></table></div>
+      }
+    </section>
+    }
+  </main>
+
+</section>
+

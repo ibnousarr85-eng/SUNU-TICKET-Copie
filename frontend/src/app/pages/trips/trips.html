@@ -1,0 +1,86 @@
+<section class="trips-page">
+  <div class="trips-header">
+    <span>EXPLOREZ LE SÉNÉGAL</span>
+    <h1>Trouvez votre prochain voyage.</h1>
+    <p>Choisissez votre ville de départ, votre destination et votre date.</p>
+  </div>
+
+  <div class="search-panel">
+    <div class="field">
+      <label for="trip-depart">VILLE DE DÉPART</label>
+      <input id="trip-depart" name="depart" [(ngModel)]="depart" list="gares-disponibles" placeholder="Ex. Dakar" autocomplete="address-level2">
+    </div>
+    <div class="field">
+      <label for="trip-destination">DESTINATION</label>
+      <input id="trip-destination" name="destination" [(ngModel)]="destination" list="gares-disponibles" placeholder="Ex. Guédiawaye" autocomplete="address-level2">
+    </div>
+    <div class="field">
+      <label for="trip-date">DATE DE DÉPART</label>
+      <input id="trip-date" name="date" type="date" [(ngModel)]="date" [min]="dateMinimum">
+    </div>
+    <div class="field">
+      <label for="trip-company">COMPAGNIE</label>
+      <select id="trip-company" name="compagnieId" [(ngModel)]="compagnieId">
+        <option value="">Toutes les compagnies</option>
+        @for (compagnie of compagnies; track compagnie._id) {
+          <option [value]="compagnie._id">{{ compagnie.nom }}{{ compagnie.mode ? ' · ' + compagnie.mode : '' }}</option>
+        }
+      </select>
+    </div>
+    <button type="button" (click)="rechercher()" [disabled]="chargement">
+      {{ chargement ? 'Recherche...' : 'Rechercher →' }}
+    </button>
+  </div>
+  <datalist id="gares-disponibles">
+    @for (gare of gares; track gare) { <option [value]="gare"></option> }
+  </datalist>
+
+  @if (messageReservation) { <div class="message-succes">{{ messageReservation }}</div> }
+  @if (erreurReservation) { <div class="message-erreur">{{ erreurReservation }}</div> }
+  @if (erreur) { <div class="error-message">{{ erreur }}</div> }
+
+  <div class="results-heading">
+    <h2>Voyages disponibles</h2>
+    <span>{{ voyages.length }} résultat(s)</span>
+  </div>
+
+  @if (chargement) { <div class="message">Recherche des voyages en cours...</div> }
+  @if (!chargement && !erreur && voyages.length === 0) {
+    <div class="empty-state">
+      <div>🚌</div>
+      <h3>Aucun voyage trouvé</h3>
+      <p>Choisissez les villes, la date et éventuellement une compagnie, puis lancez votre recherche.</p>
+    </div>
+  }
+
+  <div class="trips-list">
+    @for (voyage of voyages; track voyage._id) {
+      <article class="trip-card">
+        <div class="company">
+          <div class="company-icon">🚌</div>
+          <div>
+            <strong>{{ voyage.compagnieNom || voyage.companyName || 'Compagnie partenaire' }}</strong>
+            <span>{{ voyage.bus || 'Voyage disponible' }}</span>
+          </div>
+        </div>
+        <div class="trip-route">
+          <div><small>DÉPART</small><h3>{{ voyage.depart }}</h3><span>{{ voyage.dateDepart | date:'dd/MM/yyyy HH:mm' }}</span></div>
+          <div class="route-arrow">⟶</div>
+          <div><small>ARRIVÉE</small><h3>{{ voyage.destination }}</h3><span>{{ voyage.dateArrivee | date:'dd/MM/yyyy HH:mm' }}</span></div>
+        </div>
+        <div class="trip-price">
+          <small>PRIX DU BILLET</small>
+          <strong>{{ voyage.prix | currency:'XOF':'symbol':'1.0-0':'fr' }}</strong>
+          <span>{{ voyage.placesDisponibles }} places restantes</span>
+          <div class="booking-controls">
+            <label [for]="'places-' + voyage._id">Nombre de places</label>
+            <input [id]="'places-' + voyage._id" type="number" min="1" [max]="maximumPlaces(voyage)" [(ngModel)]="nombrePlacesParVoyage[voyage._id]" [name]="'places-' + voyage._id">
+            <button type="button" class="btn-reserver" (click)="reserver(voyage)" [disabled]="reservationEnCours === voyage._id || maximumPlaces(voyage) < 1">
+              {{ reservationEnCours === voyage._id ? 'Réservation...' : 'Réserver ce voyage' }}
+            </button>
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+</section>

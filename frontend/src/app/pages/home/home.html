@@ -1,0 +1,153 @@
+<section class="hero">
+  <div class="hero-content">
+
+    <div class="badge">
+      <span></span>
+      VOTRE PARTENAIRE DE VOYAGE AU SÉNÉGAL
+    </div>
+
+    <h1>
+      Le Sénégal vous attend.<br>
+      <span>Voyagez autrement.</span>
+    </h1>
+
+    <p>
+      Réservez vos billets de transport en quelques clics.
+      Comparez les trajets et voyagez en toute simplicité.
+    </p>
+
+    <div class="hero-buttons">
+      <a routerLink="/trips" class="primary-btn">
+        Explorer les voyages →
+      </a>
+
+      <a routerLink="/register" class="secondary-btn">
+        Créer un compte
+      </a>
+    </div>
+
+    <div class="hero-stats">
+      <div>
+        <strong>100%</strong>
+        <span>Réservation en ligne</span>
+      </div>
+
+      <div>
+        <strong>24/7</strong>
+        <span>Accessible partout</span>
+      </div>
+
+      <div>
+        <strong>Simple</strong>
+        <span>Rapide et pratique</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="hero-decoration" [class.loading]="chargementLignes">
+    <div class="travel-card">
+      <div class="card-top">
+        <span>{{ trajetVedette ? 'LIGNE ' + trajetVedette.ligneCode + ' · ' + trajetVedette.mode : 'NOS LIGNES DE TRANSPORT' }}</span>
+        <span class="card-icon">{{ trajetVedette?.mode === 'Train' ? '🚆' : '🚌' }}</span>
+      </div>
+
+      @if (trajetVedette) {
+      <div class="route">
+        <div>
+          <small>DÉPART</small>
+          <h2>{{ trajetVedette.depart }}</h2>
+        </div>
+
+        <div class="route-line">━━━━●━━━━</div>
+
+        <div>
+          <small>ARRIVÉE</small>
+          <h2>{{ trajetVedette.ville }}</h2>
+        </div>
+      </div>
+
+      <div class="card-bottom">
+        <span>{{ trajetVedette.mode }} · {{ trajetVedette.premier }}–{{ trajetVedette.dernier }}</span>
+        <strong>{{ trajetVedette.prix | currency:'XOF':'symbol':'1.0-0':'fr' }}</strong>
+      </div>
+
+      <a href="#lignes-populaires">Voir les lignes et tarifs →</a>
+      } @else if (chargementLignes) {
+        <p class="featured-message">Chargement des lignes…</p>
+      } @else {
+        <p class="featured-message">{{ erreurLignes }}</p>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="search-section">
+  <div class="section-heading">
+    <span>PLANIFIEZ VOTRE DÉPLACEMENT</span>
+    <h2>Où souhaitez-vous aller ?</h2>
+  </div>
+
+  <div class="search-box">
+    <div class="search-field">
+      <label>VILLE DE DÉPART</label>
+      <strong>📍 Dakar</strong>
+    </div>
+
+    <div class="search-field">
+      <label>DESTINATION</label>
+      <strong>📍 Choisir une destination</strong>
+    </div>
+
+    <div class="search-field">
+      <label>DATE DE DÉPART</label>
+      <strong>📅 Choisir une date</strong>
+    </div>
+
+    <a routerLink="/trips" class="search-btn">Rechercher →</a>
+  </div>
+
+  <p class="search-note">Les cartes ci-dessous présentent les arrêts et tarifs des lignes enregistrées.</p>
+</section>
+
+<section id="lignes-populaires" class="destinations-section">
+  <div class="section-heading">
+    <span>RÉSEAU DE TRANSPORT</span>
+    <h2>Nos lignes et leurs tarifs</h2>
+    <p>Les prix sont calculés selon les zones et les tarifs enregistrés pour chaque ligne.</p>
+  </div>
+
+  @if (chargementLignes) {
+    <p class="search-note">Chargement des lignes…</p>
+  } @else if (erreurLignes) {
+    <p class="search-note">{{ erreurLignes }}</p>
+  } @else if (destinations.length === 0) {
+    <p class="search-note">Aucune ligne n’est enregistrée pour le moment.</p>
+  }
+
+  <div class="destination-grid">
+    @for (destination of destinations; track destination.id) {
+      <article class="destination-card">
+        <div class="destination-image">
+          <span>{{ destination.mode }} · Ligne {{ destination.ligneCode }}</span>
+        </div>
+
+        <div class="destination-info">
+          <h3>{{ destination.depart }} → {{ destination.ville }}</h3>
+          <p>Zone {{ destination.nombreZones }} · env. {{ destination.duree }}</p>
+
+          <div class="destination-bottom">
+            <strong>{{ destination.prix | currency:'XOF':'symbol':'1.0-0':'fr' }}</strong>
+            <a routerLink="/trips">Voir →</a>
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+</section>
+
+<section class="cta-section">
+  <h2>Prêt pour votre prochain voyage ?</h2>
+  <p>Rejoignez SUNU-TICKET et simplifiez vos déplacements.</p>
+  <a routerLink="/register">Commencer maintenant →</a>
+</section>

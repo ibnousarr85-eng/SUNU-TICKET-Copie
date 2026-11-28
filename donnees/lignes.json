@@ -1,0 +1,42 @@
+[
+  {
+    "code": "A",
+    "nom": "Express Dakar – Diamniadio",
+    "mode": "Train",
+    "premier": "05:00",
+    "dernier": "22:00",
+    "frequenceMin": 20,
+    "minutesParKm": 1.5,
+    "placesParDepart": 40,
+    "tarifs": { "1": 500, "2": 1000, "3": 1500 },
+    "gares": [
+      { "nom": "Dakar", "km": 0, "zone": 1 },
+      { "nom": "Colobane", "km": 3, "zone": 1 },
+      { "nom": "Hann", "km": 7, "zone": 1 },
+      { "nom": "Pikine", "km": 12, "zone": 2 },
+      { "nom": "Thiaroye", "km": 16, "zone": 2 },
+      { "nom": "Rufisque", "km": 25, "zone": 3 },
+      { "nom": "Bargny", "km": 30, "zone": 3 },
+      { "nom": "Diamniadio", "km": 36, "zone": 3 }
+    ]
+  },
+  {
+    "code": "B",
+    "nom": "Rapide Petersen – Guédiawaye",
+    "mode": "Bus",
+    "premier": "05:30",
+    "dernier": "23:00",
+    "frequenceMin": 10,
+    "minutesParKm": 3,
+    "placesParDepart": 40,
+    "tarifs": { "1": 300, "2": 500 },
+    "gares": [
+      { "nom": "Petersen", "km": 0, "zone": 1 },
+      { "nom": "Grand Dakar", "km": 4, "zone": 1 },
+      { "nom": "Liberté 6", "km": 8, "zone": 1 },
+      { "nom": "Grand Médine", "km": 11, "zone": 2 },
+      { "nom": "Parcelles", "km": 14, "zone": 2 },
+      { "nom": "Guédiawaye", "km": 18, "zone": 2 }
+    ]
+  }
+]

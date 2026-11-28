@@ -1,0 +1,55 @@
+<section class="auth-page">
+
+  <div class="auth-card">
+
+    <div class="auth-logo">
+      <span>S</span>
+      SUNU<span>TICKET</span>
+    </div>
+
+    <div class="auth-heading">
+      <span>HEUREUX DE VOUS REVOIR</span>
+      <h1>Connexion</h1>
+      <p>Connectez-vous pour retrouver vos réservations et vos billets.</p>
+    </div>
+
+    @if (erreur) {
+      <div class="alert error">{{ erreur }}</div>
+    }
+
+    <form (ngSubmit)="connecter()">
+
+      <div class="form-group">
+        <label>Adresse e-mail</label>
+        <input
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="exemple@email.com"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label>Mot de passe</label>
+        <input
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          placeholder="Votre mot de passe"
+          required>
+      </div>
+
+      <button type="submit" [disabled]="chargement">
+        {{ chargement ? 'Connexion...' : 'Se connecter →' }}
+      </button>
+
+    </form>
+
+    <div class="auth-footer">
+      Vous n'avez pas encore de compte ?
+      <a routerLink="/register">Créer un compte</a>
+    </div>
+
+  </div>
+
+</section>

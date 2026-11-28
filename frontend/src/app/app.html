@@ -1,0 +1,35 @@
+<header class="navbar">
+  <a routerLink="/" class="logo">
+    <span class="logo-icon">S</span>
+    <span>SUNU<span class="orange">TICKET</span></span>
+  </a>
+
+  <nav>
+    <a routerLink="/" routerLinkActive="active"
+       [routerLinkActiveOptions]="{ exact: true }">Accueil</a>
+
+    <a routerLink="/trips" routerLinkActive="active">Voyages</a>
+
+    <a href="#about">À propos</a>
+  </nav>
+
+  <div class="nav-actions">
+    <a routerLink="/login" class="login-link">Connexion</a>
+    <a routerLink="/register" class="register-btn">Créer un compte</a>
+  </div>
+</header>
+
+<main>
+  <router-outlet></router-outlet>
+</main>
+
+<footer>
+  <div class="footer-content">
+    <div>
+      <h2>SUNU<span class="orange">TICKET</span></h2>
+      <p>Voyagez simplement, réservez intelligemment.</p>
+    </div>
+
+    <p>© 2026 SUNU-TICKET. Tous droits réservés.</p>
+  </div>
+</footer>
